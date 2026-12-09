@@ -11,18 +11,20 @@ var gulp = require('gulp'),
   wrap = require('gulp-wrap'),
   concat = require('gulp-concat'),
   ngannotate = require('gulp-ng-annotate'),
-  karma = require('gulp-karma'),
+  KarmaServer = require('karma').Server,
   pkg = require('./package.json'),
 
   //--------------------------------
   //  HELPERS
   //--------------------------------
-  karmaConfig = function(action) {
+  karmaConfig = function(singleRun) {
     return {
+      basePath: __dirname,
+      files: KARMA_FILES,
       frameworks: ['jasmine'],
-      browsers: ['PhantomJS'],
+      browsers: ['ChromeHeadless'],
       reporters: ['progress'],
-      action: action
+      singleRun: singleRun
     };
   },
   TEST_FILES = 'test/**/*.spec.js',
@@ -52,12 +54,10 @@ gulp.task('lint', function() {
     .pipe(eslint.failOnError());
 });
 
-gulp.task('test', function() {
-  return gulp.src(KARMA_FILES)
-    .pipe(karma(karmaConfig('run')))
-    .on('error', function(err) {
-      throw err;
-    });
+gulp.task('test', function(done) {
+  new KarmaServer(karmaConfig(true), function(exitCode) {
+    done(exitCode ? new Error('Karma exited with code ' + exitCode) : undefined);
+  }).start();
 });
 
 gulp.task('connect', function() {
@@ -106,8 +106,7 @@ gulp.task('dev', gulp.series('build', 'server', function() {
   gulp.watch(['demo/**/*.*'], ['reload']);
   gulp.watch(['demo/scripts/*.js', TEST_FILES], ['lint']);
   gulp.watch(SRC_FILES, ['lint', 'build']);
-  gulp.src(KARMA_FILES)
-    .pipe(karma(karmaConfig('watch')));
+  new KarmaServer(karmaConfig(false)).start();
 }));
 
 gulp.task('precommit', gulp.series('lint', 'test', 'build'));
