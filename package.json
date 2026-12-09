@@ -55,16 +55,16 @@
     "start": "gulp build"
   },
   "devDependencies": {
+    "globals": "^17.15.0",
     "gulp": "^5.0.1",
     "gulp-cli": "^3.1.0",
     "gulp-concat": "^2.2.0",
     "gulp-connect": "^5.7.0",
-    "gulp-eslint": "^6.0.0",
+    "gulp-eslint-new": "^2.6.2",
     "gulp-header": "^2.0.9",
     "gulp-ng-annotate": "^2.1.0",
     "gulp-rename": "^2.0.0",
     "gulp-uglify": "^3.0.2",
-    "gulp-util": "^3.0.1",
     "gulp-wrap": "^0.15.0",
     "karma": "^6.4.4",
     "karma-chrome-launcher": "^3.2.0",

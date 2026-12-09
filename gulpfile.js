@@ -2,7 +2,7 @@
 //  MODULES
 //--------------------------------
 var gulp = require('gulp'),
-  eslint = require('gulp-eslint'),
+  eslint = require('gulp-eslint-new'),
   connect = require('gulp-connect'),
   rename = require('gulp-rename'),
   uglify = require('gulp-uglify'),
@@ -47,7 +47,7 @@ gulp.task('lint', function() {
       TEST_FILES
     ])
     .pipe(eslint({
-      configFile: '.eslintrc.js'
+      overrideConfigFile: 'eslint.config.js'
     }))
     .pipe(eslint.format())
     .pipe(eslint.failOnError());
