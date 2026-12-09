@@ -9,7 +9,7 @@ var gulp = require('gulp'),
   header = require('gulp-header'),
   wrap = require('gulp-wrap'),
   concat = require('gulp-concat'),
-  ngannotate = require('gulp-ng-annotate'),
+  babel = require('gulp-babel'),
   KarmaServer = require('karma').Server,
   pkg = require('./package.json'),
 
@@ -90,9 +90,10 @@ gulp.task('build', function() {
       ' * © <%= new Date().getFullYear() %>, <%= author.name %>',
       ' */\n\n'
     ].join('\n'), pkg))
-    .pipe(ngannotate({
-      add: true,
-      single_quotes: true
+    .pipe(babel({
+      plugins: [['angularjs-annotate', { explicitOnly: false }]],
+      compact: false,
+      retainLines: true
     }))
     .pipe(gulp.dest('dist/'))
     .pipe(rename('featureFlags.min.js'))
