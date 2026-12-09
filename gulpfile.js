@@ -4,7 +4,6 @@
 var gulp = require('gulp'),
   eslint = require('gulp-eslint'),
   connect = require('gulp-connect'),
-  open = require('open'),
   rename = require('gulp-rename'),
   uglify = require('gulp-uglify'),
   header = require('gulp-header'),
@@ -69,7 +68,10 @@ gulp.task('connect', function() {
 });
 
 gulp.task('server', gulp.series('connect', function() {
-  open("http://localhost:" + PORT);
+  // open v10+ is ESM-only, so it has to be loaded with a dynamic import
+  return import('open').then(function(mod) {
+    return mod.default("http://localhost:" + PORT);
+  });
 }));
 
 gulp.task('reload', function() {

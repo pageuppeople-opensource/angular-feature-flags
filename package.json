@@ -55,8 +55,8 @@
     "start": "gulp build"
   },
   "devDependencies": {
-    "gulp": "^4.0.2",
-    "gulp-cli": "^2.0.1",
+    "gulp": "^5.0.1",
+    "gulp-cli": "^3.1.0",
     "gulp-concat": "^2.2.0",
     "gulp-connect": "^5.7.0",
     "gulp-eslint": "^6.0.0",
@@ -66,10 +66,10 @@
     "gulp-uglify": "^3.0.2",
     "gulp-util": "^3.0.1",
     "gulp-wrap": "^0.15.0",
-    "karma": "^5.1.0",
+    "karma": "^6.4.4",
     "karma-chrome-launcher": "^3.2.0",
-    "karma-jasmine": "^3.3.1",
-    "open": "^7.0.4"
+    "karma-jasmine": "^5.1.0",
+    "open": "^11.0.4"
   },
   "publishConfig": {
     "access": "public"
