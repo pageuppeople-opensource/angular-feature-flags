@@ -2,27 +2,28 @@
 //  MODULES
 //--------------------------------
 var gulp = require('gulp'),
-  eslint = require('gulp-eslint'),
+  eslint = require('gulp-eslint-new'),
   connect = require('gulp-connect'),
-  open = require('open'),
   rename = require('gulp-rename'),
   uglify = require('gulp-uglify'),
   header = require('gulp-header'),
   wrap = require('gulp-wrap'),
   concat = require('gulp-concat'),
-  ngannotate = require('gulp-ng-annotate'),
-  karma = require('gulp-karma'),
+  babel = require('gulp-babel'),
+  KarmaServer = require('karma').Server,
   pkg = require('./package.json'),
 
   //--------------------------------
   //  HELPERS
   //--------------------------------
-  karmaConfig = function(action) {
+  karmaConfig = function(singleRun) {
     return {
+      basePath: __dirname,
+      files: KARMA_FILES,
       frameworks: ['jasmine'],
-      browsers: ['PhantomJS'],
+      browsers: ['ChromeHeadless'],
       reporters: ['progress'],
-      action: action
+      singleRun: singleRun
     };
   },
   TEST_FILES = 'test/**/*.spec.js',
@@ -46,18 +47,16 @@ gulp.task('lint', function() {
       TEST_FILES
     ])
     .pipe(eslint({
-      configFile: '.eslintrc.js'
+      overrideConfigFile: 'eslint.config.js'
     }))
     .pipe(eslint.format())
     .pipe(eslint.failOnError());
 });
 
-gulp.task('test', function() {
-  return gulp.src(KARMA_FILES)
-    .pipe(karma(karmaConfig('run')))
-    .on('error', function(err) {
-      throw err;
-    });
+gulp.task('test', function(done) {
+  new KarmaServer(karmaConfig(true), function(exitCode) {
+    done(exitCode ? new Error('Karma exited with code ' + exitCode) : undefined);
+  }).start();
 });
 
 gulp.task('connect', function() {
@@ -69,7 +68,10 @@ gulp.task('connect', function() {
 });
 
 gulp.task('server', gulp.series('connect', function() {
-  open("http://localhost:" + PORT);
+  // open v10+ is ESM-only, so it has to be loaded with a dynamic import
+  return import('open').then(function(mod) {
+    return mod.default("http://localhost:" + PORT);
+  });
 }));
 
 gulp.task('reload', function() {
@@ -88,9 +90,10 @@ gulp.task('build', function() {
       ' * © <%= new Date().getFullYear() %>, <%= author.name %>',
       ' */\n\n'
     ].join('\n'), pkg))
-    .pipe(ngannotate({
-      add: true,
-      single_quotes: true
+    .pipe(babel({
+      plugins: [['angularjs-annotate', { explicitOnly: false }]],
+      compact: false,
+      retainLines: true
     }))
     .pipe(gulp.dest('dist/'))
     .pipe(rename('featureFlags.min.js'))
@@ -106,8 +109,7 @@ gulp.task('dev', gulp.series('build', 'server', function() {
   gulp.watch(['demo/**/*.*'], ['reload']);
   gulp.watch(['demo/scripts/*.js', TEST_FILES], ['lint']);
   gulp.watch(SRC_FILES, ['lint', 'build']);
-  gulp.src(KARMA_FILES)
-    .pipe(karma(karmaConfig('watch')));
+  new KarmaServer(karmaConfig(false)).start();
 }));
 
 gulp.task('precommit', gulp.series('lint', 'test', 'build'));

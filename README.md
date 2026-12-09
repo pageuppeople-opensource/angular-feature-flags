@@ -108,11 +108,12 @@ Should launch the demo in your default browser
 
 ### Running the unit test
 
-This relies on Gulp also obviously, to run the test suite:
+The tests run with Karma and Jasmine in headless Chrome, so you need Chrome installed. To run the test suite:
 
 - Checkout the project
 - Switch to the directory
-- Run 'gulp test'
+- Run `npm install`
+- Run `npm test` to lint, run the unit tests and build, or `npx gulp test` to run only the unit tests
 
 ### Deploying a new version
 
